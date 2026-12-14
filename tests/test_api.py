@@ -39,6 +39,15 @@ def test_version(client):
     assert response.json() == {"name": "TaskBoard", "version": "1.0.0"}
 
 
+def test_about(client):
+    response = client.get("/about")
+    assert response.status_code == 200
+    assert response.json() == {
+        "description": "API de gestion de tâches",
+        "team": "Binôme A-B",
+    }
+
+
 # --- Read and create ---------------------------------------------------------
 
 
