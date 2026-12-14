@@ -394,4 +394,4 @@ The hook is not enabled in this clone. Activate the virtual environment and run 
 The virtual environment is not active, or the dependencies are not installed (see sections 2 and 3).
 
 ## Règle de collaboration
-Avant de fusionner : vérifier la modification.
+Avant de fusionner : executer les tests.
