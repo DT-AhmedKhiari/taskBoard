@@ -1,6 +1,7 @@
 """TaskBoard application: configuration and API routes."""
 
 import os
+import math
 
 from fastapi import FastAPI, HTTPException, Response, status
 
