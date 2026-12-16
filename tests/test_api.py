@@ -113,6 +113,22 @@ def test_delete_task(client):
     assert client.get("/tasks").json() == []
 
 
+def test_task_lifecycle(client):
+    response = client.post("/tasks", json={"title": "Learn Git"})
+    assert response.status_code == 201
+    task_id = response.json()["id"]
+
+    response = client.patch(f"/tasks/{task_id}", json={"completed": True})
+    assert response.status_code == 200
+    assert response.json()["completed"] is True
+
+    response = client.delete(f"/tasks/{task_id}")
+    assert response.status_code == 204
+
+    response = client.get(f"/tasks/{task_id}")
+    assert response.status_code == 404
+
+
 # --- Unknown id --------------------------------------------------------------
 
 
