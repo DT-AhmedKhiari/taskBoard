@@ -19,10 +19,11 @@ The project is intentionally simple:
 5. [Interactive documentation](#5-interactive-documentation)
 6. [Request examples](#6-request-examples)
 7. [Run the tests](#7-run-the-tests)
-8. [Environment variables](#8-environment-variables)
-9. [Commit messages](#9-commit-messages)
-10. [Project structure](#10-project-structure)
-11. [Troubleshooting](#11-troubleshooting)
+8. [Build and run the release with Docker](#8-build-and-run-the-release-with-docker)
+9. [Environment variables](#9-environment-variables)
+10. [Commit messages](#10-commit-messages)
+11. [Project structure](#11-project-structure)
+12. [Troubleshooting](#12-troubleshooting)
 
 ## 1. Prerequisites
 
@@ -62,7 +63,7 @@ pip install -r requirements.txt
 pre-commit install
 ```
 
-`pre-commit install` enables the Git hook that checks commit messages (see [section 9](#9-commit-messages)). Run it once after each `git clone`.
+`pre-commit install` enables the Git hook that checks commit messages (see [section 10](#10-commit-messages)). Run it once after each `git clone`.
 
 The `requirements.txt` file pins exact versions:
 
@@ -243,7 +244,37 @@ To run a single test:
 pytest tests/test_api.py::test_create_and_get_task
 ```
 
-## 8. Environment variables
+## 8. Build and run the release with Docker
+
+From the project root folder:
+
+```bash
+# Build the release image
+docker build -t taskboard:1.0.1 .
+
+# Start the release stack (API on http://127.0.0.1:8080)
+docker compose -f compose.release.yml up -d
+
+# Check that the container is running and the API answers
+docker compose -f compose.release.yml ps
+curl http://127.0.0.1:8080/health
+# {"status":"ok"}
+curl http://127.0.0.1:8080/version
+# {"name":"TaskBoard","version":"1.0.1"}
+
+# Check a business scenario
+curl -X POST http://127.0.0.1:8080/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Release check"}'
+curl http://127.0.0.1:8080/tasks
+
+# Stop and remove the release stack
+docker compose -f compose.release.yml down
+```
+
+`compose.release.yml` runs the local `taskboard:1.0.1` image; it does not rebuild it. `docker-compose.yml` is the development configuration (`taskboard:dev`, version `1.0.0`).
+
+## 9. Environment variables
 
 The application works **without any configuration** and without a `.env` file. Two variables let you change the default values:
 
@@ -275,7 +306,7 @@ curl http://localhost:8000/version
 # {"name":"TaskBoard Demo","version":"1.0.1"}
 ```
 
-## 9. Commit messages
+## 10. Commit messages
 
 Commit messages must follow the [Conventional Commits](https://www.conventionalcommits.org/) convention:
 
@@ -320,7 +351,7 @@ Fix the message and commit again. Merge commits created by Git (`Merge branch ..
 
 > This check runs on your machine only. It can be skipped with `git commit --no-verify`, so it is a safety net, not a guarantee. A CI pipeline can enforce it for everyone.
 
-## 10. Project structure
+## 11. Project structure
 
 ```
 taskBoard/
@@ -341,7 +372,7 @@ taskBoard/
 
 The routes (`main.py`) do not know how tasks are stored: they only go through the methods of `store.py`. To use a database later, only `store.py` will need to be replaced.
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 **`ModuleNotFoundError: No module named 'fastapi'`, or `uvicorn` / `pytest` not found**
 The virtual environment is not active, or the dependencies are not installed. Activate it (section 2), check that the prompt shows `(.venv)`, then run `pip install -r requirements.txt` again.
@@ -382,7 +413,7 @@ The `APP_VERSION` or `APP_NAME` variable is probably set in your terminal. The t
 Use `curl.exe` instead of `curl`, or `Invoke-RestMethod` (see section 6).
 
 **My commit is rejected with `Conventional Commit ... Failed`**
-The message does not follow the convention (section 9). Start it with an allowed type followed by `: `, for example `feat: add task search`. To fix the message you just typed, run `git commit --edit --file=.git/COMMIT_EDITMSG`.
+The message does not follow the convention (section 10). Start it with an allowed type followed by `: `, for example `feat: add task search`. To fix the message you just typed, run `git commit --edit --file=.git/COMMIT_EDITMSG`.
 
 **`git revert` is rejected**
 Git's default revert message (`Revert "feat: ..."`) does not follow the convention. Run `git revert --no-commit <commit>`, then `git commit -m "revert: <what you undo>"`.
