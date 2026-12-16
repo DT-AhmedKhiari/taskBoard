@@ -56,4 +56,4 @@ jobs:
         run: python -m pip install --upgrade pip -r requirements.txt
 
       - name: Build docker image
-        run: docker build -t taskboard:{{ github.sha }} .
+        run: docker build -t taskboard:${{ github.sha }} .
